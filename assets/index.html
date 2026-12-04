@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BizOps Forge — AI Операционный Директор & Аудит Процессов</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"
+                stroke="url(#grad)"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient
+                  id="grad"
+                  x1="4"
+                  y1="2"
+                  x2="20"
+                  y2="22"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#10b981" />
+                  <stop offset="1" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">BizOps Forge</div>
+            <div class="brand-sub">RUST OPS ENGINE v0.1</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span data-i18n="workspaces">Мои бизнесы</span>
+            <button
+              class="btn-icon"
+              id="btn-new-business"
+              title="Создать новый бизнес"
+            >
+              +
+            </button>
+          </div>
+          <div id="workspace-list" class="workspace-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span data-i18n="quick_presets">Демо-бизнесы (1 клик)</span>
+          </div>
+          <div id="preset-list" class="preset-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="btn btn-ghost btn-full" id="btn-open-llm">
+            <span class="dot" id="llm-status-dot"></span>
+            <span id="llm-status-label">Rust Engine (Offline)</span>
+          </button>
+          <div class="lang-row">
+            <button class="lang-btn active" data-lang="ru">RU</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="main-area">
+        <!-- Top Command Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="badge badge-industry" id="active-industry">—</div>
+            <h1 class="active-title" id="active-title">Загрузка...</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="btn-goto-csv">
+              <span>📄 Загрузить CSV</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-export-md">
+              <span>⬇ Экспорт .MD</span>
+            </button>
+            <button class="btn btn-primary" id="btn-run-audit">
+              <span>⚡ Пересчитать аудит</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Hero KPI Strip -->
+        <section class="kpi-strip">
+          <div class="kpi-card kpi-health">
+            <div class="health-ring-wrap">
+              <svg class="health-ring" viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="34" />
+                <circle
+                  class="ring-fg"
+                  id="health-ring-fg"
+                  cx="40"
+                  cy="40"
+                  r="34"
+                />
+              </svg>
+              <div class="health-ring-text">
+                <span id="kpi-health-score">--</span>
+                <small id="kpi-grade">-</small>
+              </div>
+            </div>
+            <div>
+              <div class="kpi-label" data-i18n="kpi_health">
+                Индекс здоровья
+              </div>
+              <div class="kpi-sub" id="kpi-margin-compare">—</div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-danger">
+            <div class="kpi-label" data-i18n="kpi_waste">
+              Потери и лишние траты
+            </div>
+            <div class="kpi-value text-danger" id="kpi-waste">—</div>
+            <div class="kpi-sub" data-i18n="kpi_waste_sub">
+              можно вырезать в ближайшие 14 дней
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-success">
+            <div class="kpi-label" data-i18n="kpi_ebitda">
+              Потенциал EBITDA / год
+            </div>
+            <div class="kpi-value text-success" id="kpi-ebitda">—</div>
+            <div class="kpi-sub" id="kpi-monthly-gain">—</div>
+          </div>
+
+          <div class="kpi-card kpi-cyan">
+            <div class="kpi-label" data-i18n="kpi_owner">
+              Время собственника
+            </div>
+            <div class="kpi-value text-cyan" id="kpi-owner-hours">—</div>
+            <div class="kpi-sub" id="kpi-owner-current">—</div>
+          </div>
+
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-label" data-i18n="kpi_cycle">Цикл процесса</div>
+            <div class="kpi-value text-amber" id="kpi-cycle-time">—</div>
+            <div class="kpi-sub" id="kpi-manual-steps">—</div>
+          </div>
+        </section>
+
+        <!-- Executive Verdict Banner -->
+        <section class="verdict-banner" id="verdict-banner">
+          <div class="verdict-icon">🧠</div>
+          <div class="verdict-body">
+            <div class="verdict-title">Вердикт операционного директора</div>
+            <p id="executive-summary">Загрузка анализа...</p>
+            <div id="llm-verdict-box" class="llm-verdict-box hidden"></div>
+          </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+          <button class="tab-btn active" data-tab="diagnosis">
+            🎯 Что убрать & Узкое горлышко
+          </button>
+          <button class="tab-btn" data-tab="process">
+            🔀 Карта процесса (Before → After)
+          </button>
+          <button class="tab-btn" data-tab="economics">
+            📊 Юнит-экономика & What-If
+          </button>
+          <button class="tab-btn" data-tab="execution">
+            ✅ План на 30 дней, SOP & Автоматизации
+          </button>
+          <button class="tab-btn" data-tab="editor">
+            🛠 Загрузить бизнес / CSV
+          </button>
+          <button class="tab-btn" data-tab="interview">
+            💬 Интервью с ИИ-трекером
+          </button>
+        </nav>
+
+        <!-- TAB 1: DIAGNOSIS & STOP-LIST -->
+        <section class="tab-panel active" id="tab-diagnosis">
+          <div class="grid-2">
+            <!-- Bottleneck Card -->
+            <div class="panel panel-bottleneck">
+              <div class="panel-header">
+                <h2>🔥 Главное узкое горлышко (Theory of Constraints)</h2>
+                <span class="badge badge-amber" id="bn-severity">—</span>
+              </div>
+              <div id="bottleneck-content"></div>
+            </div>
+
+            <!-- Impact vs Effort Matrix SVG -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>📐 Матрица рычага: Impact vs Effort</h2>
+                <span class="badge badge-cyan"
+                  >Quick Wins в левом верхнем углу</span
+                >
+              </div>
+              <div id="quadrant-chart" class="svg-container"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>
+                ✂️ Stop-List: что убрать, заморозить или упростить прямо сейчас
+              </h2>
+              <span class="badge badge-danger" id="elim-count">0 пунктов</span>
+            </div>
+            <div id="eliminations-grid" class="eliminations-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PROCESS REDESIGN -->
+        <section class="tab-panel" id="tab-process">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>
+                🔀 Визуальный конвейер: AS-IS (сейчас) → TO-BE (после
+                оптимизации)
+              </h2>
+              <span class="badge badge-success" id="cycle-reduction-badge"
+                >—</span
+              >
+            </div>
+            <div id="process-svg-flow" class="process-svg-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>📋 Детальная перестройка этапов и RACI / SLA</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="process-redesign-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: UNIT ECONOMICS & WHAT-IF SIMULATOR -->
+        <section class="tab-panel" id="tab-economics">
+          <div class="grid-2">
+            <!-- Live What-If Simulator -->
+            <div class="panel panel-simulator">
+              <div class="panel-header">
+                <h2>🎛 Live What-If Симулятор прибыли</h2>
+                <span class="badge badge-cyan">Real-time Rust Solver</span>
+              </div>
+              <p class="muted-text">
+                Подвигайте ползунки, чтобы увидеть, как автоматизация и
+                сокращение брака изменят вашу чистую прибыль и загрузку.
+              </p>
+
+              <div class="sliders-group">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>Уровень автоматизации ручных этапов</span>
+                    <strong id="val-auto">60%</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-auto"
+                    min="0"
+                    max="90"
+                    value="60"
+                  />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>Снижение брака и переделок</span>
+                    <strong id="val-rework">50%</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-rework"
+                    min="0"
+                    max="90"
+                    value="50"
+                  />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>Отключение убыточных каналов (CUT)</span>
+                    <strong id="val-channels">100%</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-channels"
+                    min="0"
+                    max="100"
+                    value="100"
+                  />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>Рост конверсии узкого горлышка</span>
+                    <strong id="val-conv">15%</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-conv"
+                    min="0"
+                    max="50"
+                    value="15"
+                  />
+                </div>
+              </div>
+
+              <div class="sim-results" id="sim-results"></div>
+            </div>
+
+            <!-- Benchmarks & Financial Ratios -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>💰 Финансовые метрики vs Бенчмарк ниши</h2>
+              </div>
+              <div id="unit-economics-bars" class="unit-bars"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>📡 Аудит каналов привлечения (SCALE / FIX / CUT)</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="channels-audit-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: EXECUTION ROADMAP, SOPS & AUTOMATIONS -->
+        <section class="tab-panel" id="tab-execution">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>🚀 Дорожная карта внедрения (14–30 дней)</h2>
+              <div class="progress-pill">
+                <span id="roadmap-progress-text">0 / 0 выполнено</span>
+              </div>
+            </div>
+            <div class="progress-bar-track">
+              <div
+                class="progress-bar-fill"
+                id="roadmap-progress-fill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div id="action-plan-list" class="action-plan-list"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>📑 Готовые регламенты (SOP)</h2>
+              </div>
+              <div id="sops-list" class="cards-stack"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>🤖 Чертежи автоматизации (n8n / Make / Webhooks)</h2>
+              </div>
+              <div id="automations-list" class="cards-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: DATA UPLOAD, CSV & BUSINESS EDITOR -->
+        <section class="tab-panel" id="tab-editor">
+          <div class="grid-2">
+            <!-- CSV Upload Zone -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>📄 Импорт выгрузки из CRM / Excel (CSV)</h2>
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="/api/samples/crm.csv"
+                  download
+                  >Скачать пример CSV</a
+                >
+              </div>
+              <div class="dropzone" id="csv-dropzone">
+                <input
+                  type="file"
+                  id="csv-file-input"
+                  accept=".csv,.txt"
+                  hidden
+                />
+                <div class="dropzone-icon">📥</div>
+                <div class="dropzone-title">
+                  Перетащите CSV-файл сюда или нажмите для выбора
+                </div>
+                <div class="dropzone-sub">
+                  Поддерживаются колонки на русском и английском: Этап/Stage,
+                  Источник/Channel, Сумма/Amount, Расход/Cost, Время/Hours,
+                  Статус/Status, Доработка/Rework
+                </div>
+              </div>
+              <div class="csv-actions-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="csv-merge-profile" checked />
+                  <span
+                    >Автоматически обновить этапы и каналы бизнеса из CSV</span
+                  >
+                </label>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  id="btn-test-sample-csv"
+                >
+                  ⚡ Загрузить тестовый CRM CSV
+                </button>
+              </div>
+              <div id="csv-summary-box" class="csv-summary-box"></div>
+            </div>
+
+            <!-- Core Business Metrics Form -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>🏢 Профиль бизнеса и экономика</h2>
+              </div>
+              <form id="profile-form" class="form-grid">
+                <label
+                  >Название бизнеса
+                  <input type="text" id="f-name" required />
+                </label>
+                <label
+                  >Ниша
+                  <select id="f-industry">
+                    <option value="b2b_agency">B2B-агентство / Услуги</option>
+                    <option value="ecommerce">
+                      E-commerce / Товарный бизнес
+                    </option>
+                    <option value="saas">SaaS / IT-продукт</option>
+                    <option value="local_service">
+                      Локальный сервис / Клиника
+                    </option>
+                    <option value="manufacturing">Производство / Сборка</option>
+                    <option value="custom">Другое</option>
+                  </select>
+                </label>
+                <label
+                  >Валюта
+                  <input type="text" id="f-currency" value="₽" maxlength="4" />
+                </label>
+                <label
+                  >Выручка / мес
+                  <input type="number" id="f-revenue" min="0" step="1000" />
+                </label>
+                <label
+                  >Все расходы / мес
+                  <input type="number" id="f-expenses" min="0" step="1000" />
+                </label>
+                <label
+                  >ФОТ (зарплаты) / мес
+                  <input type="number" id="f-payroll" min="0" step="1000" />
+                </label>
+                <label
+                  >Валовая маржа (%)
+                  <input
+                    type="number"
+                    id="f-margin"
+                    min="1"
+                    max="99"
+                    step="1"
+                  />
+                </label>
+                <label
+                  >Средний чек
+                  <input type="number" id="f-ticket" min="0" step="100" />
+                </label>
+                <label
+                  >Лидов / мес
+                  <input type="number" id="f-leads" min="0" step="1" />
+                </label>
+                <label
+                  >Размер команды (чел.)
+                  <input type="number" id="f-team" min="1" step="1" />
+                </label>
+                <label
+                  >Часов собственника / нед
+                  <input
+                    type="number"
+                    id="f-owner-hours"
+                    min="1"
+                    max="120"
+                    step="1"
+                  />
+                </label>
+                <label class="col-span-2"
+                  >Главные боли (по одной на строке)
+                  <textarea id="f-pains" rows="3"></textarea>
+                </label>
+                <label class="col-span-2"
+                  >Используемые инструменты (через запятую)
+                  <input type="text" id="f-tools" />
+                </label>
+              </form>
+            </div>
+          </div>
+
+          <!-- Process Steps & Channels Editors -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2>⚙️ Этапы операционного процесса</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-add-step">
+                + Добавить этап
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table
+                class="data-table editable-table"
+                id="steps-editor-table"
+              ></table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>📣 Каналы привлечения и роли</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-add-channel">
+                + Добавить канал
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table
+                class="data-table editable-table"
+                id="channels-editor-table"
+              ></table>
+            </div>
+            <div class="save-bar">
+              <button class="btn btn-danger-outline" id="btn-delete-workspace">
+                🗑 Удалить бизнес
+              </button>
+              <button class="btn btn-primary btn-lg" id="btn-save-profile">
+                💾 Сохранить и пересчитать аудит
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: AI INTERVIEWER -->
+        <section class="tab-panel" id="tab-interview">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>🕵️ Острые вопросы к бизнесу</h2>
+                <span class="badge badge-cyan">Агент ищет слепые зоны</span>
+              </div>
+              <div id="diagnostic-questions-list" class="questions-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>📜 История диалога и уточнений</h2>
+              </div>
+              <div id="qa-history-list" class="qa-history-list"></div>
+              <form id="custom-qa-form" class="qa-custom-form">
+                <input
+                  type="text"
+                  id="custom-qa-input"
+                  placeholder="Добавьте факт о процессе (напр.: «Менеджеры тратят 2 часа в день на перенос заказов из WhatsApp в 1С»)..."
+                  required
+                />
+                <button type="submit" class="btn btn-primary">
+                  Отправить агенту
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- LLM Configuration Modal -->
+    <div class="modal-backdrop hidden" id="llm-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>🤖 Подключение LLM (опционально)</h3>
+          <button class="btn-icon" id="btn-close-llm">×</button>
+        </div>
+        <p class="muted-text">
+          Движок на Rust полностью автономен и сам считает экономику, горлышко
+          (TOC) и потери (Lean). Если подключить OpenAI-совместимый API-ключ
+          (OpenAI, OpenRouter, DeepSeek, Groq), поверх точных расчётов добавится
+          стратегический синтез ИИ.
+        </p>
+        <form id="llm-form" class="modal-form">
+          <label
+            >Провайдер
+            <input
+              type="text"
+              id="llm-provider"
+              placeholder="OpenAI / OpenRouter / DeepSeek"
+            />
+          </label>
+          <label
+            >Base URL
+            <input
+              type="text"
+              id="llm-base-url"
+              placeholder="https://api.openai.com/v1"
+            />
+          </label>
+          <label
+            >Модель
+            <input type="text" id="llm-model" placeholder="gpt-4o-mini" />
+          </label>
+          <label
+            >API Key (оставьте пустым, чтобы сохранить текущий)
+            <input type="password" id="llm-api-key" placeholder="sk-..." />
+          </label>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn btn-danger-outline"
+              id="btn-clear-llm-key"
+            >
+              Очистить ключ
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Сохранить настройки
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Business Modal -->
+    <div class="modal-backdrop hidden" id="new-biz-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>➕ Загрузить новый бизнес на аудит</h3>
+          <button class="btn-icon" id="btn-close-new-biz">×</button>
+        </div>
+        <form id="new-biz-form" class="modal-form">
+          <label
+            >Название компании / проекта
+            <input
+              type="text"
+              id="nb-name"
+              placeholder="Например: SkyPrint Типография"
+              required
+            />
+          </label>
+          <label
+            >Ниша
+            <select id="nb-industry">
+              <option value="b2b_agency">B2B-агентство / Услуги</option>
+              <option value="ecommerce">E-commerce / Товарный бизнес</option>
+              <option value="saas">SaaS / IT-продукт</option>
+              <option value="local_service">Локальный сервис / Клиника</option>
+              <option value="manufacturing">Производство / Сборка</option>
+              <option value="custom">Другое</option>
+            </select>
+          </label>
+          <div class="form-row-2">
+            <label
+              >Выручка / мес
+              <input
+                type="number"
+                id="nb-revenue"
+                value="1500000"
+                min="0"
+                required
+              />
+            </label>
+            <label
+              >Расходы / мес
+              <input
+                type="number"
+                id="nb-expenses"
+                value="1280000"
+                min="0"
+                required
+              />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label
+              >Команда (чел.)
+              <input type="number" id="nb-team" value="8" min="1" required />
+            </label>
+            <label
+              >Часов собственника / нед
+              <input type="number" id="nb-hours" value="55" min="1" required />
+            </label>
+          </div>
+          <label
+            >Главная боль прямо сейчас
+            <textarea
+              id="nb-pain"
+              rows="2"
+              placeholder="Долго считаем КП, всё держится на мне, падает маржа..."
+            ></textarea>
+          </label>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="btn-cancel-new-biz"
+            >
+              Отмена
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Создать и прогнать аудит
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
