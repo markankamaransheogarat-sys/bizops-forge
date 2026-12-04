@@ -3,8 +3,8 @@ use crate::engine::{render_markdown_report, run_deterministic_audit, simulate_wh
 use crate::error::{AppError, AppResult};
 use crate::llm::enrich_audit_with_llm;
 use crate::models::{
-    BusinessProfile, CreateWorkspaceRequest, CsvUploadRequest, LlmConfig, PublicLlmConfig,
-    QaAnswerRequest, QaTurn, SimulationInput, UpdateLlmConfigRequest, Workspace,
+    BusinessProfile, CreateWorkspaceRequest, CsvUploadRequest, PublicLlmConfig, QaAnswerRequest,
+    QaTurn, SimulationInput, UpdateLlmConfigRequest, Workspace,
 };
 use crate::presets::{default_presets, sample_crm_csv};
 use crate::storage::Store;
@@ -12,7 +12,7 @@ use axum::{
     extract::{Path, State},
     http::{header, StatusCode},
     response::{Html, IntoResponse},
-    routing::{get, post, put},
+    routing::{get, post},
     Json, Router,
 };
 use chrono::Utc;

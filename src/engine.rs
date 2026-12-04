@@ -745,7 +745,7 @@ fn build_action_plan(
         });
     }
 
-    tasks.sort_by(|a, b| b.impact_score.cmp(&a.impact_score));
+    tasks.sort_by_key(|a| std::cmp::Reverse(a.impact_score));
     tasks
 }
 

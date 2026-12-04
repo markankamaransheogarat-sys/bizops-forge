@@ -88,7 +88,7 @@ impl Store {
                 updated_at: w.updated_at,
             })
             .collect();
-        items.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+        items.sort_by_key(|a| std::cmp::Reverse(a.updated_at));
         items
     }
 
